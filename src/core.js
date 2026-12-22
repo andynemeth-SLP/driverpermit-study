@@ -6,7 +6,15 @@ const shuf=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[
 const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const plain=s=>s.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim();
 const canSay="speechSynthesis" in window;if(!canSay)root.classList.add("nospeech");
-const speak=(t,lang)=>{if(!canSay)return;const was=speechSynthesis.speaking&&speak.last===t;speechSynthesis.cancel();speak.last=t;if(was)return;const u=new SpeechSynthesisUtterance(t);u.lang=lang||"en-US";u.rate=$("#s-slow").checked?.65:.92;speechSynthesis.speak(u)};
+/* VOICES: score each voice on the device, best first. Students can choose another in Settings. */
+const rate=v=>{const n=v.name;return(/natural|neural|premium|siri/i.test(n)?60:/enhanced|online/i.test(n)?50:/^google/i.test(n)?40:/samantha|ava|allison|zoe|evan|nathan|aria|jenny|guy/i.test(n)?30:/chrome ?os|english united states/i.test(n)?20:10)+(/^en[-_]US/i.test(v.lang)?8:0)-(/espeak|compact|albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i.test(n)?100:0)};
+const voices=l=>canSay?speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().startsWith(l)).sort((a,b)=>rate(b)-rate(a)):[];
+const listVoices=()=>{const s=$("#s-voice"),L=voices("en"),was=s.value,good=L.filter(v=>rate(v)>0),show=(good.length?good:L).slice(0,12);s.replaceChildren(...show.map((v,i)=>new Option(v.name.replace(/^Microsoft |\s*\(English.*?\)| - English.*$/g,"")+(i?"":" (best match)"),v.voiceURI)));if(show.some(v=>v.voiceURI==was))s.value=was;$("#voicebox").hidden=!show.length};
+if(canSay){listVoices();speechSynthesis.addEventListener?.("voiceschanged",listVoices)}
+/* one sentence at a time: gives real pauses, and long text does not cut off */
+const speak=(t,lang)=>{if(!canSay)return;const was=speechSynthesis.speaking&&speak.last===t;speechSynthesis.cancel();speak.last=t;if(was)return;
+ const l=(lang||"en").slice(0,2),v=l=="en"?voices("en").find(x=>x.voiceURI==$("#s-voice").value)||voices("en")[0]:voices(l)[0];
+ speak.q=t.replace(/\b([ap])\.m\.(?=\s+[A-Z]|\s*$)/g,"$1m.").replace(/\b([ap])\.m\./g,"$1m").replace(/([.!?:])\s+/g,"$1\n").split("\n").filter(x=>x.trim()).map(x=>{const u=new SpeechSynthesisUtterance(x.trim());u.lang=v?.lang||(l=="en"?"en-US":l);if(v)u.voice=v;u.rate=$("#s-slow").checked?.7:.95;speechSynthesis.speak(u);return u})};
 const say=(t,lang)=>`<button class="say" type="button" data-say="${esc(plain(t))}"${lang?` data-lang="${lang}"`:""} aria-label="Read aloud"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 8q3 4 0 8M18.5 5q6 7 0 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>`;
 /* feedback box: kind ok | no | "" */
 const fb=(kind,head,body)=>`<div class="fb ${kind}" role="status">${say(head+". "+body)}<div><b class="h">${kind=="ok"?"✓ ":kind=="no"?"✗ ":""}${head}</b><p>${body}</p></div></div>`;

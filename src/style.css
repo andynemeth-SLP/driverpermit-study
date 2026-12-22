@@ -34,7 +34,7 @@ small,.sm{font-size:.86rem}.mute{color:var(--mute)}
 .nav a[aria-current]{border-color:var(--sun)}
 .setb{flex:none;background:none;color:#fff;border:2px solid #fff;border-radius:10px;min-height:44px;padding:.2em .8em;font-weight:700;font-size:.92rem}
 .set{background:var(--tar);color:#fff;border-top:1px solid #666}.set .w{padding-block:12px;display:flex;flex-wrap:wrap;gap:8px 22px}.set label{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:700;cursor:pointer}.set input{width:22px;height:22px;accent-color:var(--sun)}
-.set[hidden]{display:none}
+.set[hidden],.vb[hidden]{display:none}.vb{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.vb select{min-height:44px;max-width:min(100%,280px);font-size:max(16px,1rem);background:#fff;color:#17181a;border:2px solid #fff;border-radius:10px;padding:0 .5em}.nospeech .vb{display:none}
 /* layout */
 .two{display:grid;gap:clamp(18px,3vw,40px);grid-template-columns:minmax(0,1fr)}
 @media(min-width:860px){.two{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);align-items:start}.two.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.stick{position:sticky;top:84px}}
